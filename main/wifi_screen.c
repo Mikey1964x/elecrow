@@ -1,17 +1,13 @@
 #include "wifi_screen.h"
 
 #include "crowpanel_p4.h"
+#include "network_panel.h"
+#include "signal_bar.h"
 
 #define COLOR_BACKGROUND lv_color_hex(0x101820)
 #define COLOR_ROW        lv_color_hex(0x1c2833)
+#define COLOR_ROW_PRESSED lv_color_hex(0x2c3e50)
 #define COLOR_MUTED      lv_color_hex(0x9fb0bf)
-#define COLOR_STRONG     lv_color_hex(0x2ecc71)
-#define COLOR_MEDIUM     lv_color_hex(0xf1c40f)
-#define COLOR_WEAK       lv_color_hex(0xe74c3c)
-
-/* Signal range covered by the bar: -90 dBm is barely usable, -30 is next to the router. */
-#define RSSI_EMPTY (-90)
-#define RSSI_FULL  (-30)
 
 typedef struct {
     lv_obj_t *box;
@@ -19,6 +15,7 @@ typedef struct {
     lv_obj_t *channel;
     lv_obj_t *bar;
     lv_obj_t *rssi;
+    wifi_ap_record_t ap;
 } row_t;
 
 static lv_obj_t *s_status;
@@ -26,12 +23,18 @@ static lv_obj_t *s_list;
 /* Rows are created on demand and reused, so scrolling survives a refresh. */
 static row_t s_rows[WIFI_SCREEN_MAX_NETWORKS];
 
-static lv_color_t strength_color(int rssi)
+/* A rescan can reorder the rows mid-tap, so remember what was under the finger. */
+static wifi_ap_record_t s_pressed;
+
+static void on_row_pressed(lv_event_t *e)
 {
-    if (rssi >= -60) {
-        return COLOR_STRONG;
-    }
-    return rssi >= -75 ? COLOR_MEDIUM : COLOR_WEAK;
+    const row_t *row = lv_event_get_user_data(e);
+    s_pressed = row->ap;
+}
+
+static void on_row_clicked(lv_event_t *e)
+{
+    network_panel_open(&s_pressed);
 }
 
 static void row_create(row_t *row)
@@ -47,6 +50,9 @@ static void row_create(row_t *row)
     lv_obj_set_flex_flow(row->box, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(row->box, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_remove_flag(row->box, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_style_bg_color(row->box, COLOR_ROW_PRESSED, LV_STATE_PRESSED);
+    lv_obj_add_event_cb(row->box, on_row_pressed, LV_EVENT_PRESSED, row);
+    lv_obj_add_event_cb(row->box, on_row_clicked, LV_EVENT_CLICKED, NULL);
 
     row->name = lv_label_create(row->box);
     lv_obj_set_flex_grow(row->name, 1);
@@ -57,9 +63,7 @@ static void row_create(row_t *row)
     lv_obj_set_width(row->channel, 80);
     lv_obj_set_style_text_color(row->channel, COLOR_MUTED, 0);
 
-    row->bar = lv_bar_create(row->box);
-    lv_obj_set_size(row->bar, 260, 16);
-    lv_bar_set_range(row->bar, RSSI_EMPTY, RSSI_FULL);
+    row->bar = signal_bar_create(row->box, 260, 16);
 
     row->rssi = lv_label_create(row->box);
     lv_obj_set_width(row->rssi, 100);
@@ -71,12 +75,10 @@ static void row_update(row_t *row, const wifi_ap_record_t *ap)
     if (!row->box) {
         row_create(row);
     }
-    const bool hidden = ap->ssid[0] == '\0';
-    lv_label_set_text(row->name, hidden ? "(hidden network)" : (const char *)ap->ssid);
-    lv_obj_set_style_text_color(row->name, hidden ? COLOR_MUTED : lv_color_white(), 0);
+    row->ap = *ap;
+    lv_label_set_text(row->name, (const char *)ap->ssid);
     lv_label_set_text_fmt(row->channel, "Ch %d", ap->primary);
-    lv_bar_set_value(row->bar, ap->rssi, LV_ANIM_OFF);
-    lv_obj_set_style_bg_color(row->bar, strength_color(ap->rssi), LV_PART_INDICATOR);
+    signal_bar_set(row->bar, ap->rssi);
     lv_label_set_text_fmt(row->rssi, "%d dBm", ap->rssi);
     lv_obj_remove_flag(row->box, LV_OBJ_FLAG_HIDDEN);
 }
@@ -106,6 +108,8 @@ void wifi_screen_create(void)
     lv_obj_set_style_pad_row(s_list, 8, 0);
     lv_obj_set_style_pad_bottom(s_list, 16, 0);
     lv_obj_set_scroll_dir(s_list, LV_DIR_VER);
+
+    network_panel_create(screen);
 }
 
 void wifi_screen_set_status(const char *text)
@@ -122,4 +126,5 @@ void wifi_screen_update(const wifi_ap_record_t *records, uint16_t count)
             lv_obj_add_flag(s_rows[i].box, LV_OBJ_FLAG_HIDDEN);
         }
     }
+    network_panel_update(records, count);
 }

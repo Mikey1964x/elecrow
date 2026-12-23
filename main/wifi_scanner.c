@@ -35,7 +35,7 @@ static int by_strength(const void *a, const void *b)
 
 esp_err_t wifi_scanner_scan(wifi_ap_record_t *records, uint16_t *count)
 {
-    const wifi_scan_config_t cfg = { .show_hidden = true };
+    const wifi_scan_config_t cfg = { .show_hidden = false };
     ESP_RETURN_ON_ERROR(esp_wifi_scan_start(&cfg, true), TAG, "scan");
     ESP_RETURN_ON_ERROR(esp_wifi_scan_get_ap_records(count, records), TAG, "scan results");
     qsort(records, *count, sizeof(records[0]), by_strength);

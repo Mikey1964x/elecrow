@@ -1,7 +1,7 @@
 # CrowPanel Advanced 9" Wi-Fi scanner
 
 Lists every 2.4 GHz Wi-Fi network in range with its channel and signal strength,
-strongest first, rescanning every few seconds. Built with ESP-IDF v6.1 and
+strongest first, rescanning every few seconds. Tap a network for its radio details. Built with ESP-IDF v6.1 and
 LVGL 9 for the Elecrow CrowPanel Advanced 9" (ESP32-P4, 1024x600 touch).
 
 Configured for **hardware V1.2 with ESP32-P4 rev v1.3**.
@@ -36,7 +36,9 @@ In VS Code, the ESP-IDF extension's build/flash/monitor buttons do the same.
 |---|---|
 | `main/main.c` | Start-up and the scan loop (`SCAN_INTERVAL_MS`) |
 | `main/wifi_scanner.c` | Starts the radio and scans |
-| `main/wifi_screen.c` | The network list UI and its colour thresholds |
+| `main/wifi_screen.c` | The network list UI |
+| `main/network_panel.c` | The details pop-up shown when a network is tapped |
+| `main/signal_bar.c` | The signal bar and its colour thresholds |
 | `components/crowpanel_p4/` | Board support: power, display, touch, backlight, LVGL |
 | `components/crowpanel_p4/include/crowpanel_pins.h` | Pin map, including peripherals not used yet |
 | `sdkconfig.defaults` | Project settings. Delete `sdkconfig` after editing it |

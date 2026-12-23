@@ -9,7 +9,7 @@
 esp_err_t wifi_scanner_init(void);
 
 /**
- * Scan all channels, blocking for a few seconds.
+ * Scan all channels, blocking for a few seconds. Hidden networks are left out.
  *
  * @param[out]    records  Networks found, strongest first
  * @param[in,out] count    In: capacity of records. Out: number filled in
