@@ -1,0 +1,2 @@
+idf_component_register(SRCS "main.c" "wifi_scanner.c" "wifi_screen.c"
+                       PRIV_REQUIRES crowpanel_p4 esp_psram esp_wifi esp_event esp_netif nvs_flash)

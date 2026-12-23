@@ -1,0 +1,6 @@
+dependencies:
+  idf: ">=6.0"
+  # Wi-Fi runs on the on-board ESP32-C6. Stay on esp_hosted 2.x: it has to talk
+  # to the 2.x firmware that Elecrow ships on the C6.
+  espressif/esp_hosted: "^2.11"
+  espressif/esp_wifi_remote: "^1.6.3"
