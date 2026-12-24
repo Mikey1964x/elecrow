@@ -3,6 +3,7 @@
 #include "crowpanel_p4.h"
 #include "network_panel.h"
 #include "signal_bar.h"
+#include "spectrum_view.h"
 
 #define COLOR_BACKGROUND lv_color_hex(0x101820)
 #define COLOR_ROW        lv_color_hex(0x1c2833)
@@ -110,6 +111,7 @@ void wifi_screen_create(void)
     lv_obj_set_scroll_dir(s_list, LV_DIR_VER);
 
     network_panel_create(screen);
+    spectrum_view_create(screen);
 }
 
 void wifi_screen_set_status(const char *text)
@@ -127,4 +129,5 @@ void wifi_screen_update(const wifi_ap_record_t *records, uint16_t count)
         }
     }
     network_panel_update(records, count);
+    spectrum_view_update(records, count);
 }

@@ -3,6 +3,8 @@
 #include <ctype.h>
 #include <string.h>
 #include "signal_bar.h"
+#include "spectrum_view.h"
+#include "wifi_scanner.h"
 
 #define COLOR_PANEL lv_color_hex(0x1c2833)
 #define COLOR_MUTED lv_color_hex(0x9fb0bf)
@@ -36,7 +38,9 @@ static lv_obj_t *s_rssi;
 static lv_obj_t *s_bar;
 static lv_obj_t *s_note;
 static lv_obj_t *s_values[FIELD_COUNT];
-static uint8_t s_bssid[6]; /* the network being shown */
+/* The network being shown */
+static uint8_t s_bssid[6];
+static char s_ssid[33];
 
 static const char *quality_name(int rssi)
 {
@@ -98,9 +102,7 @@ static void show(const wifi_ap_record_t *ap)
     lv_label_set_text_fmt(s_values[FIELD_ACCESS_POINT], "%02X:%02X:%02X:%02X:%02X:%02X",
                           mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
 
-    /* 2.4 GHz only: channels are 5 MHz apart, except 14. */
-    const int mhz = ap->primary == 14 ? 2484 : 2407 + 5 * ap->primary;
-    lv_label_set_text_fmt(s_values[FIELD_CHANNEL], "%d (%d MHz)", ap->primary, mhz);
+    lv_label_set_text_fmt(s_values[FIELD_CHANNEL], "%d (%d MHz)", ap->primary, wifi_channel_mhz(ap->primary));
     lv_label_set_text(s_values[FIELD_WIDTH], ap->second == WIFI_SECOND_CHAN_NONE ? "20 MHz" : "40 MHz");
 
     lv_label_set_text_fmt(s_values[FIELD_STANDARDS], "802.11%s%s%s%s%s",
@@ -122,6 +124,7 @@ static void show(const wifi_ap_record_t *ap)
 void network_panel_open(const wifi_ap_record_t *ap)
 {
     memcpy(s_bssid, ap->bssid, sizeof(s_bssid));
+    lv_strlcpy(s_ssid, (const char *)ap->ssid, sizeof(s_ssid));
     show(ap);
     lv_obj_remove_flag(s_backdrop, LV_OBJ_FLAG_HIDDEN);
 }
@@ -137,12 +140,17 @@ void network_panel_update(const wifi_ap_record_t *records, uint16_t count)
             return;
         }
     }
-    lv_label_set_text(s_note, "Not seen in the latest scan, showing the last known values");
+    lv_label_set_text(s_note, "Not in the latest scan, showing last known values");
 }
 
 static void on_close(lv_event_t *e)
 {
     lv_obj_add_flag(s_backdrop, LV_OBJ_FLAG_HIDDEN);
+}
+
+static void on_spectrum(lv_event_t *e)
+{
+    spectrum_view_open(s_bssid, s_ssid);
 }
 
 void network_panel_create(lv_obj_t *screen)
@@ -197,5 +205,13 @@ void network_panel_create(lv_obj_t *screen)
 
     s_note = lv_label_create(panel);
     lv_obj_set_style_text_color(s_note, COLOR_MUTED, 0);
-    lv_obj_align(s_note, LV_ALIGN_BOTTOM_LEFT, 0, 0);
+    lv_obj_align(s_note, LV_ALIGN_BOTTOM_LEFT, 0, -14);
+
+    lv_obj_t *spectrum = lv_button_create(panel);
+    lv_obj_set_size(spectrum, 160, 52);
+    lv_obj_align(spectrum, LV_ALIGN_BOTTOM_RIGHT, 0, 0);
+    lv_obj_add_event_cb(spectrum, on_spectrum, LV_EVENT_CLICKED, NULL);
+    lv_obj_t *spectrum_label = lv_label_create(spectrum);
+    lv_label_set_text(spectrum_label, "Spectrum");
+    lv_obj_center(spectrum_label);
 }

@@ -38,6 +38,7 @@ In VS Code, the ESP-IDF extension's build/flash/monitor buttons do the same.
 | `main/wifi_scanner.c` | Starts the radio and scans |
 | `main/wifi_screen.c` | The network list UI |
 | `main/network_panel.c` | The details pop-up shown when a network is tapped |
+| `main/spectrum_view.c` | The 2.4 GHz band view, drawn from scan results |
 | `main/signal_bar.c` | The signal bar and its colour thresholds |
 | `components/crowpanel_p4/` | Board support: power, display, touch, backlight, LVGL |
 | `components/crowpanel_p4/include/crowpanel_pins.h` | Pin map, including peripherals not used yet |
