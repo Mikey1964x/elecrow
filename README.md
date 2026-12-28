@@ -1,7 +1,8 @@
 # CrowPanel Advanced 9" Wi-Fi scanner
 
 Lists every 2.4 GHz Wi-Fi network in range with its channel and signal strength,
-strongest first, rescanning every few seconds. Tap a network for its radio details. Built with ESP-IDF v6.1 and
+strongest first, rescanning every few seconds. Tap a network for its radio
+details, or the gear to change the time between scans. Built with ESP-IDF v6.1 and
 LVGL 9 for the Elecrow CrowPanel Advanced 9" (ESP32-P4, 1024x600 touch).
 
 Configured for **hardware V1.2 with ESP32-P4 rev v1.3**.
@@ -34,16 +35,20 @@ In VS Code, the ESP-IDF extension's build/flash/monitor buttons do the same.
 
 | Path | What it is |
 |---|---|
-| `main/main.c` | Start-up and the scan loop (`SCAN_INTERVAL_MS`) |
+| `main/main.c` | Start-up and the scan loop (`SCAN_INTERVAL_S` is the default interval) |
 | `main/wifi_scanner.c` | Starts the radio and scans |
 | `main/wifi_screen.c` | The network list UI |
 | `main/network_panel.c` | The details pop-up shown when a network is tapped |
 | `main/spectrum_view.c` | The 2.4 GHz band view, drawn from scan results |
+| `main/settings_dialog.c` | The Settings dialog: time between scans |
+| `main/settings_store.c` | Saves the settings in flash |
 | `main/signal_bar.c` | The signal bar and its colour thresholds |
 | `components/crowpanel_p4/` | Board support: power, display, touch, backlight, LVGL |
 | `components/crowpanel_p4/include/crowpanel_pins.h` | Pin map, including peripherals not used yet |
 | `sdkconfig.defaults` | Project settings. Delete `sdkconfig` after editing it |
 | `partitions.csv` | 8 MB app, ~8 MB `storage` partition (reserved, not mounted) |
+
+See the [code guide](docs/code-guide.md) for how each file works.
 
 ## Good to know
 
@@ -62,8 +67,10 @@ In VS Code, the ESP-IDF extension's build/flash/monitor buttons do the same.
 - **"Version mismatch" at boot:** the C6 runs firmware 2.12.0, slightly older
   than the 2.13 host driver. Scanning works regardless. Elecrow's repository has
   a C6 upgrade guide.
-- **Internal RAM:** `esp_hosted` allocates about 48 KB before `app_main()`. Large
-  static arrays can make it crash at boot with "mempool create failed".
+- **Internal RAM:** `esp_hosted` allocates its buffers before `app_main()`, from
+  a small part of internal RAM, with about 20 KB to spare. Mark large static
+  tables `EXT_RAM_BSS_ATTR` to put them in PSRAM. If the board restarts in a loop
+  with "failed to allocate memory" or "mempool create failed", this is why.
 
 ## References
 

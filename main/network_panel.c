@@ -11,6 +11,7 @@
 
 typedef enum {
     FIELD_ACCESS_POINT,
+    FIELD_BAND,
     FIELD_CHANNEL,
     FIELD_WIDTH,
     FIELD_STANDARDS,
@@ -23,6 +24,7 @@ typedef enum {
 
 static const char *const FIELD_NAMES[FIELD_COUNT] = {
     [FIELD_ACCESS_POINT] = "Access point (BSSID)",
+    [FIELD_BAND] = "Band",
     [FIELD_CHANNEL] = "Channel",
     [FIELD_WIDTH] = "Channel width",
     [FIELD_STANDARDS] = "Wi-Fi standards",
@@ -102,6 +104,8 @@ static void show(const wifi_ap_record_t *ap)
     lv_label_set_text_fmt(s_values[FIELD_ACCESS_POINT], "%02X:%02X:%02X:%02X:%02X:%02X",
                           mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
 
+    /* Channels 1-14 are 2.4 GHz. The on-board C6 cannot receive 5 GHz. */
+    lv_label_set_text(s_values[FIELD_BAND], ap->primary <= 14 ? "2.4 GHz" : "5 GHz");
     lv_label_set_text_fmt(s_values[FIELD_CHANNEL], "%d (%d MHz)", ap->primary, wifi_channel_mhz(ap->primary));
     lv_label_set_text(s_values[FIELD_WIDTH], ap->second == WIFI_SECOND_CHAN_NONE ? "20 MHz" : "40 MHz");
 
@@ -166,7 +170,7 @@ void network_panel_create(lv_obj_t *screen)
 
     lv_obj_t *panel = lv_obj_create(s_backdrop);
     lv_obj_remove_style_all(panel);
-    lv_obj_set_size(panel, 760, 540);
+    lv_obj_set_size(panel, 760, 580);
     lv_obj_center(panel);
     lv_obj_set_style_bg_color(panel, COLOR_PANEL, 0);
     lv_obj_set_style_bg_opa(panel, LV_OPA_COVER, 0);

@@ -2,6 +2,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include "esp_attr.h"
 #include "wifi_scanner.h"
 #include "wifi_screen.h"
 
@@ -36,7 +37,7 @@ static lv_obj_t *s_view;
 static lv_obj_t *s_plot;
 static lv_obj_t *s_summary;
 
-static network_t s_networks[WIFI_SCREEN_MAX_NETWORKS]; /* strongest first */
+static EXT_RAM_BSS_ATTR network_t s_networks[WIFI_SCREEN_MAX_NETWORKS]; /* strongest first */
 static int s_count;
 static uint8_t s_selected_bssid[6];
 static char s_selected_name[33];
@@ -159,7 +160,7 @@ static void on_draw_plot(lv_event_t *e)
             draw_hump(layer, &plot, &s_networks[i], false);
         }
     }
-    static lv_area_t used[WIFI_SCREEN_MAX_NETWORKS];
+    static EXT_RAM_BSS_ATTR lv_area_t used[WIFI_SCREEN_MAX_NETWORKS];
     int used_count = 0;
     if (selected) {
         draw_hump(layer, &plot, selected, true);
